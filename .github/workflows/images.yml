@@ -1,0 +1,66 @@
+# Stand-in for the build and deploy pipeline. Nothing is built, pushed or
+# deployed: each step only prints what the real pipeline would do.
+#
+#   push to test        -> "build" tagged <sha> and "test"; "rolls" the test
+#                          environment onto <sha>.
+#   release tag v*      -> "build" tagged <sha> and <v*>; "rolls" production
+#                          onto <v*>.
+#
+# dev gets checks only (checks.yml). A merge into prod deploys nothing; only a
+# v* tag on prod rolls production. Tag runs use the `production` environment
+# (v* tags only); branch test runs use the `test` environment (branch test only).
+# Each environment sets the variable DEPLOY_TARGET, so the logs show which
+# environment's configuration a run received.
+name: images
+
+on:
+  push:
+    branches: [test]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_type == 'tag' && 'production' || 'test' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Release tags must point at prod
+        if: github.ref_type == 'tag'
+        run: |
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/prod; then
+            echo "::error::${GITHUB_REF_NAME} is not on prod. Merge test into prod first, then tag prod."
+            exit 1
+          fi
+      - name: Build and push (simulated)
+        env:
+          LABEL: ${{ github.ref_type == 'tag' && github.ref_name || 'test' }}
+        run: |
+          for name in core-backend core-frontend capture-backend capture-frontend; do
+            echo "would build and push ${name}:${GITHUB_SHA} and ${name}:${LABEL}"
+          done
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_type == 'tag' && 'production' || 'test' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Roll (simulated)
+        env:
+          DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET }}
+        run: |
+          set -euo pipefail
+          : "${DEPLOY_TARGET:?DEPLOY_TARGET is not set; this run did not get an environment}"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            echo "would roll ${DEPLOY_TARGET} onto ${GITHUB_REF_NAME}"
+          else
+            latest=$(git -c versionsort.suffix=- tag --list 'v*' --sort=-v:refname | head -n 1)
+            echo "would roll ${DEPLOY_TARGET} onto ${GITHUB_SHA} as ${latest:-v0.0.0}-test.${GITHUB_SHA::7}"
+          fi

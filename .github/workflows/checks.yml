@@ -1,0 +1,82 @@
+# Test pull requests into dev, test and prod. Promotion pull requests (head
+# dev or test) skip: dev already checked that code. A hotfix branch into prod
+# still runs. Rulesets require only `checks-passed`, which also fails when the
+# source branch is not allowed for the target:
+#   dev  <- any branch
+#   test <- dev
+#   prod <- test or hotfix/*
+# Nothing is pushed or deployed here; images.yml does that on a release tag.
+name: checks
+
+on:
+  pull_request:
+    branches: [dev, test, prod]
+    # edited: re-check when the target branch of an open pull request changes.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    if: github.head_ref != 'dev' && github.head_ref != 'test'
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [core/backend, capture/backend]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest -v
+
+  frontend:
+    name: frontend (${{ matrix.dir }})
+    if: github.head_ref != 'dev' && github.head_ref != 'test'
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [core/frontend, capture/frontend]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+
+  # The one required status check. A skipped matrix job reports under its
+  # unexpanded name ("backend", "frontend (${{ matrix.dir }})"), so the
+  # per-folder names never appear on promotion pull requests.
+  checks-passed:
+    if: always()
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Source branch allowed for the target
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          case "${BASE}:${HEAD}" in
+            dev:* | test:dev | prod:test | prod:hotfix/*) ;;
+            *)
+              echo "::error::${HEAD} cannot merge into ${BASE}. test takes dev only; prod takes test or a hotfix/ branch."
+              exit 1
+              ;;
+          esac
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - run: echo ok
