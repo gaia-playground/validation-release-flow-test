@@ -1,0 +1,179 @@
+{
+  "$defs": {
+    "Signature": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "account": {
+          "title": "Account",
+          "type": "string"
+        },
+        "date": {
+          "format": "date-time",
+          "title": "Date",
+          "type": "string"
+        },
+        "commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Commit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "account",
+        "date",
+        "commit"
+      ],
+      "title": "Signature",
+      "type": "object"
+    },
+    "Term": {
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "title": "Definition",
+          "type": "string",
+          "x-markdown": "block"
+        },
+        "source": {
+          "pattern": "^[^\\n]*$",
+          "title": "Source",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "definition",
+        "source"
+      ],
+      "title": "Term",
+      "type": "object"
+    },
+    "VersionEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Version"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date"
+        },
+        "reason": {
+          "pattern": "^[^\\n]*$",
+          "title": "Reason",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "version",
+        "date",
+        "reason"
+      ],
+      "title": "VersionEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^0[0-6]\\.\\d{2}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "pattern": "^[^\\n]*$",
+      "title": "Title",
+      "type": "string",
+      "x-markdown": "inline"
+    },
+    "state": {
+      "enum": [
+        "Draft",
+        "Approved",
+        "Source"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "owner": {
+      "pattern": "^[^\\n]*$",
+      "title": "Owner",
+      "type": "string",
+      "x-markdown": "inline"
+    },
+    "approval": {
+      "items": {
+        "$ref": "#/$defs/Signature"
+      },
+      "title": "Approval",
+      "type": "array"
+    },
+    "qms_record": {
+      "anyOf": [
+        {
+          "pattern": "^[^\\n]*$",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Qms Record"
+    },
+    "intro": {
+      "title": "Intro",
+      "type": "string",
+      "x-markdown": "block"
+    },
+    "terms": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Term"
+      },
+      "title": "Terms",
+      "type": "object"
+    },
+    "version_history": {
+      "items": {
+        "$ref": "#/$defs/VersionEntry"
+      },
+      "title": "Version History",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "state",
+    "owner",
+    "approval",
+    "intro",
+    "terms",
+    "version_history"
+  ],
+  "title": "Glossary",
+  "type": "object"
+}

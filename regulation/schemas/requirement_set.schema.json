@@ -1,0 +1,226 @@
+{
+  "$defs": {
+    "Requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "pattern": "^[^\\n]*$",
+          "title": "Text",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "type": {
+          "enum": [
+            "system",
+            "configuration",
+            "procedure"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "procedure": {
+          "default": [],
+          "items": {
+            "pattern": "^0[0-6]\\.\\d{2}$",
+            "type": "string"
+          },
+          "title": "Procedure",
+          "type": "array"
+        },
+        "condition": {
+          "items": {
+            "pattern": "^[^\\n]*$",
+            "type": "string",
+            "x-markdown": "inline"
+          },
+          "minItems": 1,
+          "title": "Condition",
+          "type": "array"
+        },
+        "source": {
+          "items": {
+            "pattern": "^[^\\n]*$",
+            "type": "string",
+            "x-markdown": "inline"
+          },
+          "minItems": 1,
+          "title": "Source",
+          "type": "array"
+        },
+        "part11": {
+          "default": [],
+          "items": {
+            "pattern": "^[^\\n]*$",
+            "type": "string",
+            "x-markdown": "inline"
+          },
+          "title": "Part11",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "type",
+        "condition",
+        "source"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    },
+    "Signature": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "account": {
+          "title": "Account",
+          "type": "string"
+        },
+        "date": {
+          "format": "date-time",
+          "title": "Date",
+          "type": "string"
+        },
+        "commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Commit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "account",
+        "date",
+        "commit"
+      ],
+      "title": "Signature",
+      "type": "object"
+    },
+    "VersionEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Version"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date"
+        },
+        "reason": {
+          "pattern": "^[^\\n]*$",
+          "title": "Reason",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "version",
+        "date",
+        "reason"
+      ],
+      "title": "VersionEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^0[0-6]\\.\\d{2}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "pattern": "^[^\\n]*$",
+      "title": "Title",
+      "type": "string",
+      "x-markdown": "inline"
+    },
+    "state": {
+      "enum": [
+        "Draft",
+        "Approved",
+        "Source"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "owner": {
+      "pattern": "^[^\\n]*$",
+      "title": "Owner",
+      "type": "string",
+      "x-markdown": "inline"
+    },
+    "approval": {
+      "items": {
+        "$ref": "#/$defs/Signature"
+      },
+      "title": "Approval",
+      "type": "array"
+    },
+    "qms_record": {
+      "anyOf": [
+        {
+          "pattern": "^[^\\n]*$",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Qms Record"
+    },
+    "intro": {
+      "title": "Intro",
+      "type": "string",
+      "x-markdown": "block"
+    },
+    "requirements": {
+      "patternProperties": {
+        "^REQ-[a-z2-9]{6}$": {
+          "$ref": "#/$defs/Requirement"
+        }
+      },
+      "title": "Requirements",
+      "type": "object"
+    },
+    "version_history": {
+      "items": {
+        "$ref": "#/$defs/VersionEntry"
+      },
+      "title": "Version History",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "state",
+    "owner",
+    "approval",
+    "intro",
+    "requirements",
+    "version_history"
+  ],
+  "title": "RequirementSet",
+  "type": "object"
+}

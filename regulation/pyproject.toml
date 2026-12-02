@@ -1,0 +1,9 @@
+[project]
+name = "edc-regulation"
+version = "0"
+description = "Werkzeuge für die regulatorische Dokumentation des GAIA EDC"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.13.5",
+    "ruamel-yaml>=0.19.1",
+]

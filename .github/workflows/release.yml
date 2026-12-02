@@ -1,0 +1,62 @@
+# One GitHub Release per release tag vX.Y.Z on prod: the evidence package of the tagged
+# commit and the PDF of every Approved document changed since the previous release tag.
+# The tag is pushed by a person allowed by the ruleset `release-tags`; images.yml rolls
+# production on the same tag.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency: release
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag matches VERSION and is on prod
+        run: |
+          version=$(tr -d '[:space:]' < VERSION)
+          if [ "$version" != "$TAG" ]; then
+            echo "::error::tag $TAG but VERSION says $version"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/prod; then
+            echo "::error::$TAG is not on prod"
+            exit 1
+          fi
+      - uses: astral-sh/setup-uv@v6
+      - name: Evidence of the tagged commit
+        run: |
+          set -euo pipefail
+          out="evidence/$TAG"
+          mkdir -p "$out"
+          for d in edc-core/core-backend edc-capture/participant-backend; do
+            (cd "$d" && uv sync --locked -q && uv run pytest -q --junitxml="$GITHUB_WORKSPACE/$out/tests-$(basename "$d").xml")
+          done
+          uv run scripts/check_specs.py --release "$TAG" --coverage | tee "$out/trace.txt"
+          (cd regulation && uv run scripts/check_documents.py) | tee "$out/documents.txt"
+          tar -czf "evidence-$TAG.tar.gz" -C evidence "$TAG"
+      - name: Install pandoc and typst
+        run: |
+          curl -fsSL -o /tmp/pandoc.deb https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-1-amd64.deb
+          sudo dpkg -i /tmp/pandoc.deb
+          curl -fsSL https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz | tar -xJ -C /tmp
+          sudo mv /tmp/typst-x86_64-unknown-linux-musl/typst /usr/local/bin/
+      - name: Release with the approved documents
+        working-directory: regulation
+        run: |
+          previous=$(git -c versionsort.suffix=- tag --list 'v*' --sort=-v:refname | grep -vxF "$TAG" | head -n 1 || true)
+          before=${previous:-$(git hash-object -t tree /dev/null)}
+          uv run scripts/archive.py "$before" "$GITHUB_SHA" "$TAG"
+      - name: Attach the evidence
+        run: gh release upload "$TAG" "evidence-$TAG.tar.gz"

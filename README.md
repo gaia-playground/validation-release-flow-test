@@ -1,52 +1,78 @@
 # validation-release-flow-test
 
-A minimal sandbox for testing a pull request and release flow on GitHub:
-branch rules, required checks, environments and release tags. The code is a
-placeholder. Only the workflows and the repository settings matter.
+A sandbox for rehearsing the release cycle of `release_setup.md` (edc-regulation): code,
+functional specification, tests and regulatory documents in one repository, checked by
+scripts, signed by people, released under one version. The code and the documents are
+placeholders; the scripts under `scripts/` and `regulation/scripts/` are the real ones.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `core/`, `capture/` | Two placeholder services, each with a backend (Python) and a frontend (Node) and one test per part |
-| `.github/workflows/checks.yml` | Runs the tests on pull requests and enforces which branch may merge into which |
-| `.github/workflows/images.yml` | Simulated build and deploy on a push to `test` or a `v*` tag; prints instead of deploying |
-| `docs/test-plan.md` | Scenarios to run and the expected result of each |
+| `edc-core/`, `edc-capture/` | Placeholder services: a Python backend (pytest, `mark.spec` links) and a Node frontend each |
+| `docs/specs/` | Functional specification; each item names its requirements (`related_requirements`) |
+| `docs/design_review_issues/` | One file per open design review issue (DRI); none at the start |
+| `regulation/documents/` | Controlled documents `01_concept` … `06_operation` in the format of edc-regulation |
+| `regulation/scripts/`, `regulation/schemas/` | Document model and checks, signatures, PDF rendering, archive |
+| `scripts/check_specs.py` | Trace between specs, tests, DRIs and `regulation/` |
+| `VERSION` | The version the next release into `prod` carries (`vX.Y.Z`) |
+| `.github/CODEOWNERS` | `regulation/` needs a review by the document approver |
 
-## Branch model
+## Branches
 
-```
-feature/*  ──PR──▶  dev  ──PR──▶  test  ──PR──▶  prod  ──tag v*──▶ production
-                                    │
-                                    └─ push runs images.yml in the `test` environment
-hotfix/*   ──PR──────────────────────────────▶  prod
-```
+| Branch | Holds | Takes pull requests from |
+| --- | --- | --- |
+| `dev` | Ongoing work; documents are `Draft` | feature branches |
+| `staging` | Release candidate; deployed to the staging environment; signatures land here | `dev` |
+| `prod` | Released and approved state | `staging`, `hotfix/*` |
 
-`dev` is the default branch. Merge commits only; squash and rebase merging are off.
+Merge commits only. `staging` has no pull request rule: `sign.yml` commits signatures to it
+with the workflow token, which cannot bypass a ruleset. A direct push to `staging` during a
+release pull request invalidates every signature.
+
+## Checks
+
+All run in `checks.yml` and report into the one required status `checks-passed`.
+
+| Check | Job | Runs on | Blocks |
+| --- | --- | --- | --- |
+| A – code | `backend`, `frontend` | every pull request, promotions included | failed test |
+| B – documents | `documents` | every pull request | violation of `04.01` |
+| C – trace | `trace` | every pull request | spec item or test marker naming an unknown ID; incomplete DRI |
+| D – coverage | `trace` | `dev` → `staging` | nothing; gaps go to the job summary |
+| E – release gate | `trace` | into `prod` | `VERSION` invalid or already tagged; open DRI without impact assessment for `VERSION` or with residual High |
+| F – signatures | `signatures` | every pull request | on `dev`/`staging`: changed document not `Draft` or signed, or wrong version; into `prod`: missing or invalidated signature |
+
+## Release
+
+1. Pull request `dev` → `staging`. On merge, `images.yml` rolls the staging environment
+   (unless only `regulation/` or `evidence/` changed).
+2. Pull request `staging` → `prod`, opened by someone who does not sign, with the approvers
+   requested as reviewers. Each **Approve** makes `sign.yml` commit the signature into every
+   changed document; when all requested reviewers have signed, the documents become `Approved`.
+3. Merge into `prod`.
+4. Someone allowed by the ruleset `release-tags` tags the tip of `prod` with the `VERSION`.
+   `images.yml` rolls production; `release.yml` creates the GitHub Release with the evidence
+   package and the PDFs of the approved documents.
 
 ## Repository settings
 
 These live in GitHub, not in the files.
 
-**Ruleset `release-branches`** on `dev`, `test`, `prod` (and the default branch):
-no deletion, no force-push, changes only through a pull request (merge method:
-merge; review threads must be resolved; zero approvals required), and the
-status check `checks-passed` must pass.
+| Setting | Value |
+| --- | --- |
+| Ruleset `release-branches` | `dev`, `prod`: no deletion, no force-push, pull request required (merge commits, review threads resolved, code owner review), `checks-passed` required |
+| Ruleset `staging` | no deletion, no force-push |
+| Ruleset `release-tags` | `v*`: creation, update and deletion only by organisation admins and the Maintain role or higher |
+| Ruleset `retired-master` | `master`: frozen |
+| Environment `staging` | branch `staging` only; `DEPLOY_TARGET=staging` |
+| Environment `production` | tags `v*` only; `DEPLOY_TARGET=production` |
 
-**Ruleset `release-tags`** on `refs/tags/v*`: no creation, update or deletion,
-except by organisation admins and the Maintain repository role.
+## Working here
 
-**Ruleset `retired-master`** on `master`: no updates, deletion or force-push.
+```
+cd regulation && uv run scripts/check_documents.py   # B
+uv run scripts/check_specs.py [--coverage] [--release vX.Y.Z]   # C, D, E
+```
 
-**Environments**
-
-| Environment | Who may deploy | Variable `DEPLOY_TARGET` |
-| --- | --- | --- |
-| `test` | branch `test` | `test` |
-| `production` | tags `v*` | `production` |
-
-## Running a test
-
-Make a change, push a branch and open a pull request. To make the checks fail,
-change a return value in any `app.py` or `app.mjs` without updating its test.
-See `docs/test-plan.md` for the full list of scenarios.
+Scenarios and expected results: [`docs/test-plan.md`](docs/test-plan.md).

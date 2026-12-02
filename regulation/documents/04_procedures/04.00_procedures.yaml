@@ -1,0 +1,25 @@
+id: '04.00'
+title: Procedures
+state: Draft
+owner: Placeholder Quality Unit
+approval: []
+sections:
+  - title: In scope
+    blocks:
+      - in_scope:
+          - id: '04.01'
+            status: present
+            document: document_control
+            purpose: How controlled documents are identified, written and approved
+  - title: Out of scope
+    blocks:
+      - text: |-
+          Procedures of the quality management system outside the repository.
+  - title: Naming
+    blocks:
+      - text: |-
+          Living documents. No instance suffix.
+  - title: Derived from
+    blocks:
+      - text: |-
+          ISPE GAMP 5 (2nd Ed.) Ch. 4.3 Operation.

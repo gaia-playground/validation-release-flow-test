@@ -1,0 +1,17 @@
+id: '05.01'
+title: Validation Plan
+state: Draft
+owner: Placeholder Quality Unit
+approval: []
+intro: |-
+  Placeholder plan for the rehearsal.
+sections:
+  - number: '5'
+    title: Release gate
+    blocks:
+      - text: |-
+          A release tag is created only when every test passes on the tagged commit, every open design review issue holds an approved impact assessment for that tag with no residual High, and every changed document is signed.
+version_history:
+  - version: 1
+    date:
+    reason: First version

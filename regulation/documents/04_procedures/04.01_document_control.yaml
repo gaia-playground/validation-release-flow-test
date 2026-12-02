@@ -1,0 +1,22 @@
+id: '04.01'
+title: Document Control
+state: Draft
+owner: Placeholder Quality Unit
+approval: []
+intro: |-
+  Placeholder subset of the document control rules that the scripts enforce.
+sections:
+  - number: '2'
+    title: Rules
+    blocks:
+      - rules:
+          DC-03:
+            text: A changed document carries the next version after the approved version on `prod`.
+            enforced_by: [check]
+          DC-10:
+            text: A document is approved by the approving reviews of the pull request into `prod`.
+            enforced_by: [check, review]
+version_history:
+  - version: 1
+    date:
+    reason: First version
