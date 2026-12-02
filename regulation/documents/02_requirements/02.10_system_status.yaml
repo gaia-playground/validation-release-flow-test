@@ -1,0 +1,31 @@
+id: '02.10'
+title: System Status
+state: Draft
+owner: Placeholder Process Owner
+approval: []
+intro: |-
+  Placeholder requirements for the rehearsal. Risks: [[03.10]].
+requirements:
+  REQ-k7m2qa:
+    text: Each backend reports whether it is running.
+    type: system
+    condition: [–]
+    source:
+      - EMA-CS §6.1 system status
+  REQ-p4x9td:
+    text: Each frontend shows the name of its service.
+    type: system
+    condition: [–]
+    source:
+      - EMA-CS §6.1 identification
+  REQ-w3n8hc:
+    text: Controlled documents are written and approved as set out in document control.
+    type: procedure
+    procedure: ['04.01']
+    condition: [–]
+    source:
+      - EMA-CS §4.5 documentation
+version_history:
+  - version: 1
+    date:
+    reason: First version

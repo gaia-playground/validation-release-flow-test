@@ -1,0 +1,338 @@
+{
+  "$defs": {
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "pattern": "\\S",
+          "title": "Question",
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/Option"
+          },
+          "minItems": 1,
+          "title": "Options",
+          "type": "array"
+        }
+      },
+      "required": [
+        "question",
+        "options"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "Element": {
+      "additionalProperties": false,
+      "description": "One part of the requirement text, read against its source and the design.",
+      "properties": {
+        "part": {
+          "pattern": "^[^\\n]*\\S[^\\n]*$",
+          "title": "Part",
+          "type": "string"
+        },
+        "reading": {
+          "pattern": "\\S",
+          "title": "Reading",
+          "type": "string"
+        },
+        "finding": {
+          "pattern": "\\S",
+          "title": "Finding",
+          "type": "string"
+        },
+        "met": {
+          "title": "Met",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "part",
+        "reading",
+        "finding",
+        "met"
+      ],
+      "title": "Element",
+      "type": "object"
+    },
+    "FraRerating": {
+      "additionalProperties": false,
+      "description": "Row of a functional risk assessment (03.10–03.49) without the controls the issue disables.",
+      "properties": {
+        "p_res": {
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "title": "P Res",
+          "type": "string"
+        },
+        "d_res": {
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "title": "D Res",
+          "type": "string"
+        },
+        "residual": {
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "title": "Residual",
+          "type": "string"
+        },
+        "basis": {
+          "pattern": "^[^\\n]*\\S[^\\n]*$",
+          "title": "Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "p_res",
+        "d_res",
+        "residual",
+        "basis"
+      ],
+      "title": "FraRerating",
+      "type": "object"
+    },
+    "ImpactAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "release": {
+          "pattern": "^v\\d+\\.\\d+\\.\\d+(?:-[a-z0-9.]+)?$",
+          "title": "Release",
+          "type": "string"
+        },
+        "types_of_use": {
+          "items": {
+            "pattern": "^[^\\n]*\\S[^\\n]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Types Of Use",
+          "type": "array"
+        },
+        "impact": {
+          "pattern": "\\S",
+          "title": "Impact",
+          "type": "string"
+        },
+        "interim_control": {
+          "pattern": "\\S",
+          "title": "Interim Control",
+          "type": "string"
+        },
+        "risks": {
+          "default": {},
+          "patternProperties": {
+            "^RSK-[a-z2-9]{6}$": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/FraRerating"
+                },
+                {
+                  "$ref": "#/$defs/QpRerating"
+                }
+              ]
+            }
+          },
+          "title": "Risks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "release",
+        "types_of_use",
+        "impact",
+        "interim_control"
+      ],
+      "title": "ImpactAssessment",
+      "type": "object"
+    },
+    "Option": {
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "items": {
+            "enum": [
+              "system",
+              "spec",
+              "requirement",
+              "condition",
+              "hazard"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Actions",
+          "type": "array"
+        },
+        "change": {
+          "pattern": "\\S",
+          "title": "Change",
+          "type": "string"
+        },
+        "consequence": {
+          "pattern": "\\S",
+          "title": "Consequence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "actions",
+        "change",
+        "consequence"
+      ],
+      "title": "Option",
+      "type": "object"
+    },
+    "QpRerating": {
+      "additionalProperties": false,
+      "description": "Row of 03.02 (DPIA) or 03.03 (ISRA) without the controls the issue disables.",
+      "properties": {
+        "p_res": {
+          "enum": [
+            "probable",
+            "occasional",
+            "rare"
+          ],
+          "title": "P Res",
+          "type": "string"
+        },
+        "s_res": {
+          "enum": [
+            "minor",
+            "moderate",
+            "critical"
+          ],
+          "title": "S Res",
+          "type": "string"
+        },
+        "residual": {
+          "enum": [
+            "acceptable",
+            "not acceptable"
+          ],
+          "title": "Residual",
+          "type": "string"
+        },
+        "basis": {
+          "pattern": "^[^\\n]*\\S[^\\n]*$",
+          "title": "Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "p_res",
+        "s_res",
+        "residual",
+        "basis"
+      ],
+      "title": "QpRerating",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "pattern": "^[^\\n]*\\S[^\\n]*$",
+      "title": "Title",
+      "type": "string"
+    },
+    "summary": {
+      "pattern": "\\S",
+      "title": "Summary",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "not_met",
+        "contrary",
+        "not_implementable",
+        "not_addressed"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "related_requirements": {
+      "items": {
+        "pattern": "^REQ-[a-z2-9]{6}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Related Requirements",
+      "type": "array"
+    },
+    "related_spec_items": {
+      "default": [],
+      "items": {
+        "pattern": "^FS-[a-z2-9]{6}$",
+        "type": "string"
+      },
+      "title": "Related Spec Items",
+      "type": "array"
+    },
+    "hypothesis": {
+      "pattern": "\\S",
+      "title": "Hypothesis",
+      "type": "string"
+    },
+    "analysis": {
+      "patternProperties": {
+        "^REQ-[a-z2-9]{6}$": {
+          "items": {
+            "$ref": "#/$defs/Element"
+          },
+          "type": "array"
+        }
+      },
+      "title": "Analysis",
+      "type": "object"
+    },
+    "result": {
+      "pattern": "\\S",
+      "title": "Result",
+      "type": "string"
+    },
+    "counter_check": {
+      "pattern": "\\S",
+      "title": "Counter Check",
+      "type": "string"
+    },
+    "decision": {
+      "$ref": "#/$defs/Decision"
+    },
+    "impact_assessment": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ImpactAssessment"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "title",
+    "summary",
+    "kind",
+    "related_requirements",
+    "hypothesis",
+    "analysis",
+    "result",
+    "counter_check",
+    "decision"
+  ],
+  "title": "DesignReviewIssue",
+  "type": "object"
+}

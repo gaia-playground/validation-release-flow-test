@@ -1,0 +1,261 @@
+{
+  "$defs": {
+    "FraRisk": {
+      "additionalProperties": false,
+      "properties": {
+        "hazard": {
+          "pattern": "^[^\\n]*$",
+          "title": "Hazard",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "harm": {
+          "pattern": "^[^\\n]*$",
+          "title": "Harm",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "s": {
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "title": "S",
+          "type": "string"
+        },
+        "p": {
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "title": "P",
+          "type": "string"
+        },
+        "d": {
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "title": "D",
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "title": "Priority",
+          "type": "string"
+        },
+        "controls": {
+          "items": {
+            "pattern": "^REQ-[a-z2-9]{6}$",
+            "type": "string"
+          },
+          "title": "Controls",
+          "type": "array"
+        },
+        "p_res": {
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "title": "P Res",
+          "type": "string"
+        },
+        "d_res": {
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "title": "D Res",
+          "type": "string"
+        },
+        "residual": {
+          "enum": [
+            "High",
+            "Medium",
+            "Low"
+          ],
+          "title": "Residual",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hazard",
+        "harm",
+        "s",
+        "p",
+        "d",
+        "priority",
+        "controls",
+        "p_res",
+        "d_res",
+        "residual"
+      ],
+      "title": "FraRisk",
+      "type": "object"
+    },
+    "Signature": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "account": {
+          "title": "Account",
+          "type": "string"
+        },
+        "date": {
+          "format": "date-time",
+          "title": "Date",
+          "type": "string"
+        },
+        "commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Commit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "account",
+        "date",
+        "commit"
+      ],
+      "title": "Signature",
+      "type": "object"
+    },
+    "VersionEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Version"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date"
+        },
+        "reason": {
+          "pattern": "^[^\\n]*$",
+          "title": "Reason",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "version",
+        "date",
+        "reason"
+      ],
+      "title": "VersionEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^0[0-6]\\.\\d{2}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "pattern": "^[^\\n]*$",
+      "title": "Title",
+      "type": "string",
+      "x-markdown": "inline"
+    },
+    "state": {
+      "enum": [
+        "Draft",
+        "Approved",
+        "Source"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "owner": {
+      "pattern": "^[^\\n]*$",
+      "title": "Owner",
+      "type": "string",
+      "x-markdown": "inline"
+    },
+    "approval": {
+      "items": {
+        "$ref": "#/$defs/Signature"
+      },
+      "title": "Approval",
+      "type": "array"
+    },
+    "qms_record": {
+      "anyOf": [
+        {
+          "pattern": "^[^\\n]*$",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Qms Record"
+    },
+    "intro": {
+      "title": "Intro",
+      "type": "string",
+      "x-markdown": "block"
+    },
+    "risks": {
+      "patternProperties": {
+        "^RSK-[a-z2-9]{6}$": {
+          "$ref": "#/$defs/FraRisk"
+        }
+      },
+      "title": "Risks",
+      "type": "object"
+    },
+    "version_history": {
+      "items": {
+        "$ref": "#/$defs/VersionEntry"
+      },
+      "title": "Version History",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "state",
+    "owner",
+    "approval",
+    "intro",
+    "risks",
+    "version_history"
+  ],
+  "title": "RiskAssessment",
+  "type": "object"
+}

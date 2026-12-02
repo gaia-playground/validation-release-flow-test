@@ -1,0 +1,293 @@
+{
+  "$defs": {
+    "Clause": {
+      "additionalProperties": false,
+      "properties": {
+        "clause": {
+          "pattern": "^[^\\n]*$",
+          "title": "Clause",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "obligation": {
+          "pattern": "^[^\\n]*$",
+          "title": "Obligation",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "disposition": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Creates"
+            },
+            {
+              "$ref": "#/$defs/CoveredBy"
+            },
+            {
+              "$ref": "#/$defs/NoEdcObligation"
+            },
+            {
+              "$ref": "#/$defs/OutOfIntendedUse"
+            }
+          ],
+          "title": "Disposition"
+        }
+      },
+      "required": [
+        "clause",
+        "obligation",
+        "disposition"
+      ],
+      "title": "Clause",
+      "type": "object"
+    },
+    "CoveredBy": {
+      "additionalProperties": false,
+      "properties": {
+        "covered_by": {
+          "items": {
+            "pattern": "^REQ-[a-z2-9]{6}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Covered By",
+          "type": "array"
+        }
+      },
+      "required": [
+        "covered_by"
+      ],
+      "title": "CoveredBy",
+      "type": "object"
+    },
+    "Creates": {
+      "additionalProperties": false,
+      "properties": {
+        "creates": {
+          "items": {
+            "pattern": "^REQ-[a-z2-9]{6}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Creates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "creates"
+      ],
+      "title": "Creates",
+      "type": "object"
+    },
+    "InstrumentCoverage": {
+      "additionalProperties": false,
+      "properties": {
+        "intro": {
+          "title": "Intro",
+          "type": "string",
+          "x-markdown": "block"
+        },
+        "clauses": {
+          "items": {
+            "$ref": "#/$defs/Clause"
+          },
+          "title": "Clauses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "intro",
+        "clauses"
+      ],
+      "title": "InstrumentCoverage",
+      "type": "object"
+    },
+    "NoEdcObligation": {
+      "additionalProperties": false,
+      "properties": {
+        "no_edc_obligation": {
+          "pattern": "^[^\\n]*$",
+          "title": "No Edc Obligation",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "no_edc_obligation"
+      ],
+      "title": "NoEdcObligation",
+      "type": "object"
+    },
+    "OutOfIntendedUse": {
+      "additionalProperties": false,
+      "properties": {
+        "out_of_intended_use": {
+          "pattern": "^[^\\n]*$",
+          "title": "Out Of Intended Use",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "out_of_intended_use"
+      ],
+      "title": "OutOfIntendedUse",
+      "type": "object"
+    },
+    "Signature": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "account": {
+          "title": "Account",
+          "type": "string"
+        },
+        "date": {
+          "format": "date-time",
+          "title": "Date",
+          "type": "string"
+        },
+        "commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Commit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "account",
+        "date",
+        "commit"
+      ],
+      "title": "Signature",
+      "type": "object"
+    },
+    "VersionEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Version"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date"
+        },
+        "reason": {
+          "pattern": "^[^\\n]*$",
+          "title": "Reason",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "version",
+        "date",
+        "reason"
+      ],
+      "title": "VersionEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^0[0-6]\\.\\d{2}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "pattern": "^[^\\n]*$",
+      "title": "Title",
+      "type": "string",
+      "x-markdown": "inline"
+    },
+    "state": {
+      "enum": [
+        "Draft",
+        "Approved",
+        "Source"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "owner": {
+      "pattern": "^[^\\n]*$",
+      "title": "Owner",
+      "type": "string",
+      "x-markdown": "inline"
+    },
+    "approval": {
+      "items": {
+        "$ref": "#/$defs/Signature"
+      },
+      "title": "Approval",
+      "type": "array"
+    },
+    "qms_record": {
+      "anyOf": [
+        {
+          "pattern": "^[^\\n]*$",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Qms Record"
+    },
+    "intro": {
+      "title": "Intro",
+      "type": "string",
+      "x-markdown": "block"
+    },
+    "coverage": {
+      "patternProperties": {
+        "^[A-Za-z0-9][A-Za-z0-9-]*$": {
+          "$ref": "#/$defs/InstrumentCoverage"
+        }
+      },
+      "title": "Coverage",
+      "type": "object"
+    },
+    "version_history": {
+      "items": {
+        "$ref": "#/$defs/VersionEntry"
+      },
+      "title": "Version History",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "state",
+    "owner",
+    "approval",
+    "intro",
+    "coverage",
+    "version_history"
+  ],
+  "title": "Coverage",
+  "type": "object"
+}

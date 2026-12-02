@@ -1,0 +1,8 @@
+{
+  // Controlled documents: long table rows, <a id> anchors for row IDs (DC-27), e-mail addresses in 04.01 §4.
+  "default": true,
+  "MD013": false,
+  "MD033": { "allowed_elements": ["a"] },
+  "MD034": false,
+  "MD060": false
+}

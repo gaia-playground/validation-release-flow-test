@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=functional_spec.schema.json
+title: Status
+purpose: >-
+  Placeholder capability: each service reports that it is running and shows its name.
+items:
+  FS-c4r8nk:
+    title: Backend reports its status
+    text: >-
+      Each backend SHALL answer a status request with `ok` while it is running.
+    related_requirements: [REQ-k7m2qa]
+    scenarios:
+      - name: Running backend
+        when:
+          - the status is requested
+        then:
+          - the backend answers `ok`
+
+  FS-h6t3vz:
+    title: Frontend shows its service name
+    text: >-
+      Each frontend SHALL show the name of its service.
+    related_requirements: [REQ-p4x9td]
+    scenarios:
+      - name: Frontend start
+        when:
+          - the frontend starts
+        then:
+          - the title is the service name

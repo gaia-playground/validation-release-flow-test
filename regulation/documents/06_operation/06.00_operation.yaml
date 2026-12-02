@@ -1,0 +1,25 @@
+id: '06.00'
+title: Operation
+state: Draft
+owner: Placeholder Process Owner
+approval: []
+sections:
+  - title: In scope
+    blocks:
+      - in_scope:
+          - id: '06.01'
+            status: reserved
+            document: periodic_review
+            purpose: Periodic review of the validated state
+  - title: Out of scope
+    blocks:
+      - text: |-
+          Operating instructions of the hosting.
+  - title: Naming
+    blocks:
+      - text: |-
+          Records carry the date as instance suffix.
+  - title: Derived from
+    blocks:
+      - text: |-
+          ISPE GAMP 5 (2nd Ed.) Ch. 4.3 Operation.
