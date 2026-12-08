@@ -1,0 +1,21 @@
+id: '05.01'
+title: Validation Plan
+state: Approved
+owner: Placeholder Quality Unit
+approval:
+  - name: Aatish Nehe
+    account: aatishnehe
+    date: 2026-12-08 09:41:49+00:00
+    commit: 20eaa8482cbf6dec59aca7daa310d41a101ca6b8
+intro: |-
+  Placeholder plan for the rehearsal.
+sections:
+  - number: '5'
+    title: Release gate
+    blocks:
+      - text: |-
+          A release tag is created only when every test passes on the tagged commit, every open design review issue holds an impact assessment for that tag with no residual High, and the validation report of that tag lists every open design review issue and is signed together with every changed document. The signature on the validation report accepts the residual risk of each open design review issue.
+version_history:
+  - version: 1
+    date:
+    reason: First version

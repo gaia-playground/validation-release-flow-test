@@ -1,1 +1,6 @@
 __pycache__/
+.venv/
+evidence/
+regulation/_export/
+regulation/_intern/
+regulation/_references/

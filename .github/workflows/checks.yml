@@ -1,18 +1,18 @@
-# Test pull requests into dev, test and prod. Promotion pull requests (head
-# dev or test) skip: dev already checked that code. A hotfix branch into prod
-# still runs. Rulesets require only `checks-passed`, which also fails when the
-# source branch is not allowed for the target:
-#   dev  <- any branch
-#   test <- dev
-#   prod <- test or hotfix/*
-# Nothing is pushed or deployed here; images.yml does that on a release tag.
+# Checks A–G of docs/validation-procedure.md §8 on every pull request into dev, staging and prod.
+# Rulesets require only `checks-passed`, which also fails when the source branch is
+# not allowed for the target:
+#   dev     <- any branch
+#   staging <- dev
+#   prod    <- staging or hotfix/*
+# Promotion pull requests run the full tests too. Nothing is pushed or deployed here.
 name: checks
 
 on:
   pull_request:
-    branches: [dev, test, prod]
+    branches: [dev, staging, prod]
     # edited: re-check when the target branch of an open pull request changes.
-    types: [opened, synchronize, reopened, edited]
+    # review_requested, review_request_removed: they change who must sign (regulation/scripts/signatures.py).
+    types: [opened, synchronize, reopened, edited, review_requested, review_request_removed]
 
 permissions:
   contents: read
@@ -22,30 +22,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A – code
   backend:
-    if: github.head_ref != 'dev' && github.head_ref != 'test'
     strategy:
       fail-fast: false
       matrix:
-        dir: [core/backend, capture/backend]
+        dir: [edc-core/core-backend, edc-capture/participant-backend]
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python -m unittest -v
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest -q
 
+  # A – code
   frontend:
     name: frontend (${{ matrix.dir }})
-    if: github.head_ref != 'dev' && github.head_ref != 'test'
     strategy:
       fail-fast: false
       matrix:
-        dir: [core/frontend, capture/frontend]
+        dir: [edc-core/core-frontend, edc-capture/participant-frontend]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -57,12 +56,116 @@ jobs:
           node-version: 22
       - run: node --test
 
-  # The one required status check. A skipped matrix job reports under its
-  # unexpanded name ("backend", "frontend (${{ matrix.dir }})"), so the
-  # per-folder names never appear on promotion pull requests.
+  # B – documents (04.01)
+  documents:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: regulation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run scripts/check_documents.py
+
+  # C – trace and coverage ratchet; D – coverage report in the job summary, never blocks
+  trace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Specs, test links and design review issues against regulation/
+        run: uv run scripts/check_specs.py
+      - name: No gap outside docs/specs/known_gaps.txt
+        run: uv run scripts/check_gaps.py
+      - name: Coverage report
+        if: always()
+        run: |
+          {
+            echo '## Trace and gaps'
+            echo '```'
+            uv run scripts/check_specs.py --coverage || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # E – release gate on dev → staging and on every pull request into prod
+  release-gate:
+    if: github.base_ref == 'staging' || github.base_ref == 'prod'
+    runs-on: ubuntu-latest
+    steps:
+      # Full history with tags: VERSION is compared with the last release tag.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+      - name: VERSION, validation report
+        run: uv run scripts/check_release.py
+      - name: Impact assessment of every open design review issue
+        run: uv run scripts/check_specs.py --release "$(tr -d '[:space:]' < VERSION)"
+
+  # G – staging holds only promotion merges and signature commits
+  staging-commits:
+    if: github.base_ref == 'prod' && github.head_ref == 'staging'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      # Script from the base branch: a pull request cannot change how it is checked.
+      # Before the first release the base has no script; then the pull request's own runs.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+      - uses: astral-sh/setup-uv@v6
+      - name: Commits on staging that are not on dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --no-tags origin +refs/heads/dev:refs/remotes/origin/dev
+          script=trusted/scripts/check_staging.py
+          [ -f "$script" ] || script=scripts/check_staging.py
+          uv run "$script"
+
+  # F – signatures; on dev and staging: changed documents are Draft and unsigned, versions follow prod
+  signatures:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+    steps:
+      # The pull request head, not the merge ref: signatures.py reads HEAD and the commits after an approval.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      # Script and signer list from the base branch: a pull request cannot change how it is checked.
+      # Before the first release the base has no script; then the pull request's own runs.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+      - uses: astral-sh/setup-uv@v6
+      - name: Signatures and versions
+        working-directory: regulation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          tools=../trusted/regulation
+          [ -f "$tools/scripts/signatures.py" ] || tools=.
+          uv run --project "$tools" "$tools/scripts/signatures.py" check
+
+  # The one required status check. sign.yml reports it too, on the commit it signs.
   checks-passed:
     if: always()
-    needs: [backend, frontend]
+    needs: [backend, frontend, documents, trace, release-gate, staging-commits, signatures]
     runs-on: ubuntu-latest
     steps:
       - name: Source branch allowed for the target
@@ -71,9 +174,9 @@ jobs:
           HEAD: ${{ github.head_ref }}
         run: |
           case "${BASE}:${HEAD}" in
-            dev:* | test:dev | prod:test | prod:hotfix/*) ;;
+            dev:* | staging:dev | prod:staging | prod:hotfix/*) ;;
             *)
-              echo "::error::${HEAD} cannot merge into ${BASE}. test takes dev only; prod takes test or a hotfix/ branch."
+              echo "::error::${HEAD} cannot merge into ${BASE}. staging takes dev only; prod takes staging or a hotfix/ branch."
               exit 1
               ;;
           esac

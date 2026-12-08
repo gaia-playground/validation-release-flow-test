@@ -1,0 +1,26 @@
+id: '04.01'
+title: Document Control
+state: Approved
+owner: Placeholder Quality Unit
+approval:
+  - name: Aatish Nehe
+    account: aatishnehe
+    date: 2026-12-08 09:41:49+00:00
+    commit: 20eaa8482cbf6dec59aca7daa310d41a101ca6b8
+intro: |-
+  Placeholder subset of the document control rules that the scripts enforce.
+sections:
+  - number: '2'
+    title: Rules
+    blocks:
+      - rules:
+          DC-03:
+            text: A changed document carries the next version after the approved version on `prod`.
+            enforced_by: [check]
+          DC-10:
+            text: A document is approved by the approving reviews of the pull request into `prod`.
+            enforced_by: [check, review]
+version_history:
+  - version: 1
+    date:
+    reason: First version

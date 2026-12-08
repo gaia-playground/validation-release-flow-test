@@ -1,0 +1,26 @@
+id: '01.02'
+title: GxP Assessment
+state: Approved
+owner: Placeholder Process Owner
+approval:
+  - name: Aatish Nehe
+    account: aatishnehe
+    date: 2026-12-08 09:41:49+00:00
+    commit: 20eaa8482cbf6dec59aca7daa310d41a101ca6b8
+intro: |-
+  Placeholder assessment with one benchmark guideline, so that requirements can name a source.
+sections:
+  - number: '2'
+    title: Applicable instruments
+    blocks:
+      - instruments:
+          EMA-CS:
+            instrument: >-
+              EMA Guideline on computerised systems and electronic data in clinical trials (2023)
+            applies: benchmark
+            condition: [–]
+            rationale: Benchmark for the placeholder requirements of the rehearsal
+version_history:
+  - version: 1
+    date:
+    reason: First version

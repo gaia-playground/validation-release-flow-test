@@ -1,0 +1,72 @@
+id: '05.02'
+title: Validation Report v0.1.0
+state: Approved
+owner: Placeholder System Owner
+approval:
+  - name: Aatish Nehe
+    account: aatishnehe
+    date: 2026-12-08 09:41:49+00:00
+    commit: 20eaa8482cbf6dec59aca7daa310d41a101ca6b8
+intro: |-
+  Validation report and release record for release tag `v0.1.0` under [[05.01 §5]]. Test reports, the trace and the document check of the tagged commit are attached to the GitHub Release `v0.1.0` as the evidence package.
+sections:
+  - number: '1'
+    title: Scope and verification performed
+    blocks:
+      - table:
+          columns:
+            activity: Activity
+            scope: Scope
+            evidence: Evidence
+          rows:
+            - activity: Document check
+              scope: All documents in `regulation/documents/` against [[04.01]]
+              evidence: Check B result in the evidence package of `v0.1.0`
+            - activity: Trace
+              scope: '[[REQ-k7m2qa]] to `FS-c4r8nk`; [[REQ-hv8vvh]] to `FS-4ua5lk`; [[REQ-p4x9td]] to `FS-h6t3vz`; [[RSK-r5v2jd]] controlled by [[REQ-k7m2qa]]'
+              evidence: Check C result and coverage report in the evidence package of `v0.1.0`
+            - activity: Automated tests
+              scope: Unit tests of `edc-core/core-backend` and `edc-capture/participant-backend`; browser tests of `edc-core/core-frontend` and `edc-capture/participant-frontend`
+              evidence: Check A test reports in the evidence package of `v0.1.0`
+  - number: '2'
+    title: Change assessment
+    blocks:
+      - text: |-
+          `v0.1.0` is the first release; no earlier release tag exists. Every item below is added with this release.
+
+          - Requirements: [[REQ-k7m2qa]], [[REQ-p4x9td]], [[REQ-hv8vvh]] (system) and [[REQ-w3n8hc]] (procedure) in [[02.10]].
+          - Risks: [[RSK-r5v2jd]] in [[03.10]], residual priority Medium, controlled by [[REQ-k7m2qa]].
+          - Spec items: `FS-c4r8nk`, `FS-4ua5lk` and `FS-h6t3vz` in `docs/specs/status.yaml`.
+          - Design review issues: none added, none open.
+
+          Significance: the release establishes the baseline of a placeholder system without study data; there is no earlier validated state to compare against.
+  - number: '3'
+    title: Deviations and open design review issues
+    blocks:
+      - table:
+          columns:
+            issue: Issue
+            unmet: Unmet scope
+            uses: Affected types of use
+            control: Interim control and residual risk
+          rows:
+            - issue: None open
+              unmet: –
+              uses: –
+              control: –
+      - text: |-
+          Recorded coverage gap from `docs/specs/known_gaps.txt`: `FS-h6t3vz` (frontend shows its service name, [[REQ-p4x9td]]) has no test that carries its spec marker. The browser tests of both frontends check the title, but the trace does not link them to `FS-h6t3vz`. [[REQ-p4x9td]] controls no risk in [[03.10]].
+  - number: '4'
+    title: Statement of fitness for intended use and release recommendation
+    blocks:
+      - table:
+          columns:
+            use: Type of use ([[01.01 §2]])
+            fitness: Fitness and release status
+          rows:
+            - use: Rehearsal of the release flow without study data
+              fitness: Fit for use. No open design review issue; the one recorded coverage gap concerns a requirement that controls no risk. Release recommended.
+version_history:
+  - version: 1
+    date:
+    reason: First version

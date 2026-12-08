@@ -1,0 +1,29 @@
+id: '03.00'
+title: Quality Risk Management
+state: Approved
+owner: Placeholder Process Owner
+approval:
+  - name: Aatish Nehe
+    account: aatishnehe
+    date: 2026-12-08 09:41:49+00:00
+    commit: 20eaa8482cbf6dec59aca7daa310d41a101ca6b8
+sections:
+  - title: In scope
+    blocks:
+      - in_scope:
+          - id: '03.10'
+            status: present
+            document: system_status
+            purpose: Functional risk assessment of status reporting
+  - title: Out of scope
+    blocks:
+      - text: |-
+          Risks of the hosting and of suppliers; the rehearsal has none.
+  - title: Naming
+    blocks:
+      - text: |-
+          Functional risk assessments from 10 to 49. Risk IDs come from `new_id.py --prefix RSK`.
+  - title: Derived from
+    blocks:
+      - text: |-
+          ISPE GAMP 5 (2nd Ed.) Appendix M3 Science-Based Quality Risk Management.

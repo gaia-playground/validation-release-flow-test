@@ -1,0 +1,2 @@
+# Known gaps of the trace (check C), written by `uv run scripts/check_gaps.py --write`.
+FS-h6t3vz: no test

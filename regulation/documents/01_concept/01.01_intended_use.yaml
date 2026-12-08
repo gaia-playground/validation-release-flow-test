@@ -1,0 +1,29 @@
+id: '01.01'
+title: Intended Use
+state: Approved
+owner: Placeholder Process Owner
+approval:
+  - name: Aatish Nehe
+    account: aatishnehe
+    date: 2026-12-08 09:41:49+00:00
+    commit: 20eaa8482cbf6dec59aca7daa310d41a101ca6b8
+intro: |-
+  Placeholder system for rehearsing the release flow. It captures no study data.
+sections:
+  - number: '1'
+    title: Intended use
+    blocks:
+      - text: |-
+          Two placeholder services report their status and show their name.
+  - number: '2'
+    title: Types of use
+    blocks:
+      - types_of_use:
+          - type_of_use: Rehearsal of the release flow without study data
+            condition: Rehearsal
+            gxp: 'no'
+            instruments: –
+version_history:
+  - version: 1
+    date:
+    reason: First version

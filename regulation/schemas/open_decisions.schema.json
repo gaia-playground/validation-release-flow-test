@@ -1,0 +1,70 @@
+{
+  "$defs": {
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "pattern": "^[^\\n]*$",
+          "title": "Question",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "why": {
+          "pattern": "^[^\\n]*$",
+          "title": "Why",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "decided_by": {
+          "pattern": "^[^\\n]*$",
+          "title": "Decided By",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "status": {
+          "const": "open",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "why",
+        "decided_by",
+        "status"
+      ],
+      "title": "Decision",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "pattern": "^[^\\n]*$",
+      "title": "Title",
+      "type": "string",
+      "x-markdown": "inline"
+    },
+    "intro": {
+      "title": "Intro",
+      "type": "string",
+      "x-markdown": "block"
+    },
+    "decisions": {
+      "patternProperties": {
+        "^D-\\d{2}$": {
+          "$ref": "#/$defs/Decision"
+        }
+      },
+      "title": "Decisions",
+      "type": "object"
+    }
+  },
+  "required": [
+    "title",
+    "intro",
+    "decisions"
+  ],
+  "title": "OpenDecisions",
+  "type": "object"
+}

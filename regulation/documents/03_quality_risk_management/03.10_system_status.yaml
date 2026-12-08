@@ -1,0 +1,27 @@
+id: '03.10'
+title: System Status
+state: Approved
+owner: Placeholder Process Owner
+approval:
+  - name: Aatish Nehe
+    account: aatishnehe
+    date: 2026-12-08 09:41:49+00:00
+    commit: 20eaa8482cbf6dec59aca7daa310d41a101ca6b8
+intro: |-
+  Function: status reporting of the placeholder backends. Requirements: [[02.10]].
+risks:
+  RSK-r5v2jd:
+    hazard: A backend reports `ok` while it is not running
+    harm: An outage stays unnoticed
+    s: High
+    p: High
+    d: Low
+    priority: High
+    controls: [REQ-k7m2qa]
+    p_res: Low
+    d_res: Medium
+    residual: Medium
+version_history:
+  - version: 1
+    date:
+    reason: First version
