@@ -1,0 +1,65 @@
+---
+description: Convention of the functional specification in docs/specs/ (present state, requirements above, tests below)
+globs: ["docs/specs/**", "edc-core/*/tests/**", "edc-capture/*/tests/**"]
+alwaysApply: false
+---
+
+# Functional specification (`docs/specs/`)
+
+One YAML file per capability, `docs/specs/<capability>.yaml`. It states what the system does
+**now**: no planned behaviour, no history, no test names, counts or results. Model:
+`scripts/spec_model.py`; checked by `uv run scripts/check_specs.py`.
+
+## What goes in
+
+A spec item exists when it relates to a `system` or `configuration` requirement, or is GxP-relevant
+behaviour no requirement asks for (`related_requirements: []`, a signal for the Process Owner).
+
+## Which direction
+
+- **Existing behaviour:** describe it from the code, then review each related requirement against
+  it. Where a part of a requirement is not met, open a design review issue
+  (`design-review-issues.mdc`).
+- **New or changed behaviour:** write the spec item from the requirement first, then code and tests
+  in the same pull request.
+
+## Format
+
+```yaml
+# yaml-language-server: $schema=functional_spec.schema.json
+title: <Capability>
+purpose: >-
+  <One or two sentences.>
+items:
+  FS-xxxxxx:
+    title: <Title>
+    text: >-
+      The system SHALL <observable behaviour>.
+    related_requirements: [REQ-xxxxxx]
+    scenarios:
+      - name: <Name>
+        given:
+          - <state>
+        when:
+          - <action>
+        then:
+          - <observable result>
+```
+
+- ID: `FS-` plus six characters from `a-z2-9`, unique; never changed, never reused.
+- `related_requirements` names every `system` or `configuration` requirement the behaviour relates
+  to; `[]` when none asks for it. A `procedure` requirement is fulfilled by a document.
+- Risk rows are not listed: `check_specs.py` derives them from the requirements.
+- An item whose requirement controls a risk with priority High has a scenario for its failure mode.
+- Steps as block list, one line each.
+
+## Link to tests
+
+The test points to the spec item, never the other way round:
+
+```python
+@pytest.mark.spec("FS-c4r8nk")
+def test_status(): ...
+```
+
+A spec item without test is a gap (`docs/specs/known_gaps.txt`).

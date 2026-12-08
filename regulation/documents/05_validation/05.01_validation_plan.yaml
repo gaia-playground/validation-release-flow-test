@@ -10,7 +10,7 @@ sections:
     title: Release gate
     blocks:
       - text: |-
-          A release tag is created only when every test passes on the tagged commit, every open design review issue holds an approved impact assessment for that tag with no residual High, and every changed document is signed.
+          A release tag is created only when every test passes on the tagged commit, every open design review issue holds an impact assessment for that tag with no residual High, and the validation report of that tag lists every open design review issue and is signed together with every changed document. The signature on the validation report accepts the residual risk of each open design review issue.
 version_history:
   - version: 1
     date:

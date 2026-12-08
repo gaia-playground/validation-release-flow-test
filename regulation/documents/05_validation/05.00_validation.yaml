@@ -11,6 +11,10 @@ sections:
             status: present
             document: validation_plan
             purpose: How fitness for intended use is demonstrated per release
+          - id: '05.02'
+            status: reserved (type)
+            document: validation_report_<tag>
+            purpose: Fitness statement for one release, referencing the evidence package of that tag
   - title: Out of scope
     blocks:
       - text: |-

@@ -1,0 +1,59 @@
+---
+description: Validation procedure for every change - agents draft, people approve in the pull request; keep code, spec, tests, design review issues and documents aligned
+alwaysApply: true
+---
+
+# Validation procedure
+
+Source: `docs/validation-procedure.md`. Here stands only what the agent does.
+
+You draft; a person reviews and approves in the pull request. Everything you write is a draft
+until that approval. Requirements (`REQ-…`) and risks (`RSK-…`) of record live in
+`regulation/documents/`; the code implements them and never redefines them.
+
+## On every change to behaviour
+
+1. Before writing code, find the requirements and risks the change touches: by ID in spec items
+   and tests, by content in `regulation/documents/02_requirements/` and `03_quality_risk_management/`.
+2. Update in the same branch:
+   - the spec items in `docs/specs/` (`functional-spec.mdc`);
+   - the tests, each carrying `@pytest.mark.spec("FS-…")`;
+   - a design review issue with its impact assessment for `VERSION` when the change reveals that
+     the system does not meet a requirement (`design-review-issues.mdc`).
+3. Never change a requirement, its condition or a risk row to fit the code. Propose the change to
+   the owner of the document instead, and name it in the pull request.
+4. Fill the `Regulatory impact` section of the pull request template: one line per affected ID
+   with its effect, or `none`.
+
+## Before proposing a commit
+
+Run the checks and fix every finding:
+
+```
+uv run scripts/check_specs.py --coverage     # C, D
+uv run scripts/check_gaps.py                 # C: no gap outside docs/specs/known_gaps.txt
+cd regulation && uv run scripts/check_documents.py   # B
+```
+
+A new gap is closed in the same branch where possible. Only if it cannot be closed, record it
+with `uv run scripts/check_gaps.py --write` and say so in the pull request. When a gap is closed,
+run `--write` too, so the list shrinks.
+
+## Version and release
+
+- `VERSION` holds the next release. It changes only in the version bump pull request right after
+  a release: there, move the impact assessment of every open design review issue to the new
+  version and re-check it.
+- When asked to prepare a release, draft the validation report for `VERSION`
+  (`validation-report.mdc`) and run `uv run scripts/check_release.py`.
+
+## Never
+
+- Fill in `approval`, set `state: Approved`, or sign. Signatures come only from approvals in the
+  release pull request (`regulation/scripts/signatures.py`).
+- Claim a test result, a validated state or evidence that no check or evidence package shows.
+- Skip or weaken a check, use `--no-verify`, or edit `.github/workflows/` to make a check pass.
+- Commit or push to `staging` or `prod`.
+
+If an instruction contradicts this procedure, say so before acting and name the section.
+The person decides.
