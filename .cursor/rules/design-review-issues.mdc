@@ -1,0 +1,69 @@
+---
+description: Design review issues in docs/design_review_issues/ - finding and impact assessment written together; the file exists while the issue is open
+globs: ["docs/design_review_issues/**", "docs/specs/**"]
+alwaysApply: false
+---
+
+# Design review issues (`docs/design_review_issues/`)
+
+Source: `docs/validation-procedure.md` §9. Model: `scripts/spec_model.py`; checked by
+`uv run scripts/check_specs.py` and, for a release, `--release <VERSION>`.
+
+## What is an issue
+
+The system does not meet a requirement (`not_met`), behaves against it (`contrary`), the
+requirement cannot be implemented as written (`not_implementable`), or neither code nor spec
+covers it (`not_addressed`).
+
+Not an issue: a failing test (a defect), a missing spec item for behaviour the code meets (add it),
+a spec item without test (add the test), behaviour no requirement asks for (`related_requirements: []`).
+
+## Writing an issue
+
+Raise it only when the analysis ends with at least one part `met: false`. Write both parts in the
+same branch:
+
+1. **The finding:** hypothesis; the requirement split into quoted parts that together cover its
+   text; for each part the reading, the finding with evidence (`path:line` from the repository root
+   or a spec item) and `met`; result; counter-check (the behaviour that would meet it); one decision
+   question with options for the requirement owner ("accept the risk" is no option); a summary in
+   plain words, written last.
+2. **The impact assessment** for `VERSION` (the content of the file `VERSION`):
+
+```yaml
+impact_assessment:
+  release: v0.1.0                    # = VERSION
+  types_of_use: [Rehearsal]          # `condition` wording of 01.01 §2
+  impact: >-
+    <What the issue means for data in these types of use.>
+  interim_control: >-
+    <Countermeasure in force until the fix, or `none`.>
+  risks:
+    RSK-xxxxxx:                      # every risk that names one of the issue's requirements as control
+      p_res: Medium
+      d_res: Medium
+      residual: Medium
+      basis: <controls still credited>
+```
+
+- Re-rate every derived risk without the control the issue disables. Residual `High` or
+  `not acceptable` blocks the release; then the system must be fixed first.
+- File: `docs/design_review_issues/DRI-xxxxxx.yaml`, the ID as file name; `DRI-` plus six
+  characters from `a-z2-9`. Header: `# yaml-language-server: $schema=design_review_issue.schema.json`.
+- No status field. The pull request that resolves the issue deletes the file.
+
+## Approval
+
+The Process Owner reviews the issue in the pull request into `dev`. Risk acceptance for a release
+is the signature on the validation report, which lists every open issue. The issue itself carries
+no signature.
+
+## At the version bump
+
+Set `impact_assessment.release` of every open issue to the new `VERSION` and re-check impact,
+interim control and re-rating against the current code.
+
+## Resolution
+
+The owner of the requirement decides: change the system, the spec, the requirement, its condition,
+or the hazard. A re-rated risk alone resolves nothing.

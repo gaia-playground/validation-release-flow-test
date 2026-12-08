@@ -1,0 +1,75 @@
+---
+description: Drafting the validation report 05.02_validation_report_<VERSION> when a release is prepared
+globs: ["regulation/documents/05_validation/**"]
+alwaysApply: false
+---
+
+# Validation report (`05.02_validation_report_<VERSION>.yaml`)
+
+Source: `docs/validation-procedure.md` §12. One report per release. Draft it when asked to prepare
+a release, in one pull request into `dev`. The System Owner checks and edits it; it is signed in
+the release pull request.
+
+## Collect the facts first
+
+```
+cat VERSION
+git describe --tags --abbrev=0 origin/prod 2>/dev/null   # last release, if any
+uv run scripts/check_specs.py --coverage --release "$(cat VERSION)"
+cat docs/specs/known_gaps.txt
+git diff --stat <last tag>..HEAD -- docs/specs docs/design_review_issues regulation/documents
+git log --merges --oneline <last tag>..HEAD
+```
+
+Take every fact from this output or from the files. Never invent a fact, a result or an ID.
+
+## Structure
+
+```yaml
+id: '05.02'
+title: Validation Report vX.Y.Z
+state: Draft
+owner: <System Owner>
+approval: []
+intro: |-
+  Validation report and release record for release tag `vX.Y.Z` under [[05.01 §5]]. Test reports, the trace and the document check of the tagged commit are attached to the GitHub Release `vX.Y.Z` as the evidence package.
+sections:
+  - number: '1'
+    title: Scope and verification performed
+    blocks:
+      - table:            # activity | scope | evidence: document check, trace and automated tests
+  - number: '2'
+    title: Change assessment
+    blocks:
+      - text:             # requirements, risks, spec items, issues added, changed or removed since the last release; significance
+  - number: '3'
+    title: Deviations and open design review issues
+    blocks:
+      - table:            # issue | unmet scope | affected types of use | interim control and residual risk
+      - text:             # recorded coverage gaps from docs/specs/known_gaps.txt
+  - number: '4'
+    title: Statement of fitness for intended use and release recommendation
+    blocks:
+      - table:            # type of use (01.01 §2) | fitness and release status
+version_history:
+  - version: 1
+    date:
+    reason: First version
+```
+
+- Sections 1 and 3 are facts. Section 3 names every open issue (`` `DRI-xxxxxx` ``) with the
+  impact, interim control and residual risks of its impact assessment.
+- Section 2 (significance) and section 4 are judgement: draft them, and mark in the pull request
+  that the System Owner must confirm them.
+- Formatting follows `regulatory-documents.mdc`: `[[REQ-…]]`, `[[RSK-…]]`, `[[05.01 §5]]`;
+  `` `FS-…` `` and `` `DRI-…` `` in backticks; no pass/fail counts, no commit SHAs.
+
+## Before proposing the commit
+
+```
+cd regulation && uv run scripts/check_documents.py
+uv run scripts/check_release.py
+```
+
+`check_release.py` is check E: it fails if `VERSION` is not new, if an open issue is missing in the
+report, or if the report names an ID that does not exist.
