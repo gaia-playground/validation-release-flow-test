@@ -20,8 +20,10 @@ until that approval. Requirements (`REQ-…`) and risks (`RSK-…`) of record li
    - the tests, each carrying `@pytest.mark.spec("FS-…")`;
    - a design review issue with its impact assessment for `VERSION` when the change reveals that
      the system does not meet a requirement (`design-review-issues.mdc`).
-3. Never change a requirement, its condition or a risk row to fit the code. Propose the change to
-   the owner of the document instead, and name it in the pull request.
+3. A new or changed requirement or risk that the change needs is drafted in the same branch:
+   next version in `version_history`, ID from `new_id.py`, and the document owner requested as
+   reviewer. Never change an existing requirement, its condition or a risk row only so that code
+   that fails it appears to meet it; that gap is a design review issue.
 4. Fill the `Regulatory impact` section of the pull request template: one line per affected ID
    with its effect, or `none`.
 
