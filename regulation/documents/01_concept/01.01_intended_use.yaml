@@ -1,8 +1,12 @@
 id: '01.01'
 title: Intended Use
-state: Draft
+state: Approved
 owner: Placeholder Process Owner
-approval: []
+approval:
+  - name: Aatish Nehe
+    account: aatishnehe
+    date: 2026-12-08 09:41:49+00:00
+    commit: 20eaa8482cbf6dec59aca7daa310d41a101ca6b8
 intro: |-
   Placeholder system for rehearsing the release flow. It captures no study data.
 sections:
