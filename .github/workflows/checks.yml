@@ -115,18 +115,20 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
       # Script from the base branch: a pull request cannot change how it is checked.
+      # Before the first release the base has no script; then the pull request's own runs.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: trusted
       - uses: astral-sh/setup-uv@v6
       - name: Commits on staging that are not on dev
-        if: hashFiles('trusted/scripts/check_staging.py') != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git fetch --no-tags origin +refs/heads/dev:refs/remotes/origin/dev
-          uv run trusted/scripts/check_staging.py
+          script=trusted/scripts/check_staging.py
+          [ -f "$script" ] || script=scripts/check_staging.py
+          uv run "$script"
 
   # F – signatures; on dev and staging: changed documents are Draft and unsigned, versions follow prod
   signatures:
@@ -142,20 +144,23 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
       # Script and signer list from the base branch: a pull request cannot change how it is checked.
+      # Before the first release the base has no script; then the pull request's own runs.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: trusted
       - uses: astral-sh/setup-uv@v6
       - name: Signatures and versions
-        if: hashFiles('trusted/regulation/scripts/signatures.py') != ''
         working-directory: regulation
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           BASE: ${{ github.event.pull_request.base.sha }}
           BASE_REF: ${{ github.base_ref }}
-        run: uv run --project ../trusted/regulation ../trusted/regulation/scripts/signatures.py check
+        run: |
+          tools=../trusted/regulation
+          [ -f "$tools/scripts/signatures.py" ] || tools=.
+          uv run --project "$tools" "$tools/scripts/signatures.py" check
 
   # The one required status check. sign.yml reports it too, on the commit it signs.
   checks-passed:
