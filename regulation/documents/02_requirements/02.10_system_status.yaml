@@ -18,6 +18,12 @@ requirements:
     condition: [–]
     source:
       - EMA-CS §6.1 identification
+  REQ-hv8vvh:
+    text: The core backend reports the version of the software it runs.
+    type: system
+    condition: [–]
+    source:
+      - EMA-CS §6.1 identification
   REQ-w3n8hc:
     text: Controlled documents are written and approved as set out in document control.
     type: procedure

@@ -15,6 +15,21 @@ items:
         then:
           - the backend answers `ok`
 
+  FS-4ua5lk:
+    title: Core backend reports its version
+    text: >-
+      The core backend SHALL answer a version request with the version in `VERSION` of the
+      state it runs from.
+    related_requirements: [REQ-hv8vvh]
+    scenarios:
+      - name: Version request
+        given:
+          - '`VERSION` holds `v0.1.0`'
+        when:
+          - the version is requested
+        then:
+          - the core backend answers `v0.1.0`
+
   FS-h6t3vz:
     title: Frontend shows its service name
     text: >-
