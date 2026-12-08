@@ -1,52 +1,58 @@
 # validation-release-flow-test
 
-A minimal sandbox for testing a pull request and release flow on GitHub:
-branch rules, required checks, environments and release tags. The code is a
-placeholder. Only the workflows and the repository settings matter.
+A sandbox for rehearsing the validation procedure in
+[`docs/validation-procedure.md`](docs/validation-procedure.md): code, functional specification,
+tests and regulatory documents in one repository, drafted with AI agents, checked by scripts,
+approved and signed by people, released under one version. The code and the documents are
+placeholders; the scripts under `scripts/` and `regulation/scripts/` are the real ones.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `core/`, `capture/` | Two placeholder services, each with a backend (Python) and a frontend (Node) and one test per part |
-| `.github/workflows/checks.yml` | Runs the tests on pull requests and enforces which branch may merge into which |
-| `.github/workflows/images.yml` | Simulated build and deploy on a push to `test` or a `v*` tag; prints instead of deploying |
-| `docs/test-plan.md` | Scenarios to run and the expected result of each |
+| `edc-core/`, `edc-capture/` | Placeholder services: a Python backend (pytest, `mark.spec` links) and a Node frontend each |
+| `docs/specs/` | Functional specification; each item names its requirements (`related_requirements`); `known_gaps.txt` |
+| `docs/design_review_issues/` | One file per open design review issue (DRI) with its impact assessment; none at the start |
+| `regulation/documents/` | Controlled documents `01_concept` … `06_operation`, including one validation report `05.02` per release |
+| `regulation/scripts/`, `regulation/schemas/` | Document model and checks, signatures, PDF rendering, archive |
+| `scripts/` | Trace (`check_specs.py`), coverage ratchet (`check_gaps.py`), release gate (`check_release.py`), staging commits (`check_staging.py`) |
+| `.cursor/rules/` | Agent rules: what the agent updates with every change, and what it never does |
+| `VERSION` | The version of the next release (`vX.Y.Z`); bumped right after each release |
 
-## Branch model
+## Checks
 
-```
-feature/*  ──PR──▶  dev  ──PR──▶  test  ──PR──▶  prod  ──tag v*──▶ production
-                                    │
-                                    └─ push runs images.yml in the `test` environment
-hotfix/*   ──PR──────────────────────────────▶  prod
-```
+All run in `checks.yml` and report into the one required status `checks-passed`.
 
-`dev` is the default branch. Merge commits only; squash and rebase merging are off.
+| Check | Job | Runs on |
+| --- | --- | --- |
+| A – code | `backend`, `frontend` | every pull request |
+| B – documents | `documents` | every pull request |
+| C – trace and coverage ratchet | `trace` | every pull request |
+| D – coverage report (never blocks) | `trace`, job summary | every pull request |
+| E – release gate | `release-gate` | into `staging` and `prod` |
+| F – signatures | `signatures` | every pull request |
+| G – staging commits | `staging-commits` | `staging` → `prod` |
 
 ## Repository settings
 
 These live in GitHub, not in the files.
 
-**Ruleset `release-branches`** on `dev`, `test`, `prod` (and the default branch):
-no deletion, no force-push, changes only through a pull request (merge method:
-merge; review threads must be resolved; zero approvals required), and the
-status check `checks-passed` must pass.
+| Setting | Value |
+| --- | --- |
+| Ruleset `release-branches` | `dev`, `prod`: no deletion, no force-push, pull request with one approval (merge commits, review threads resolved), `checks-passed` required |
+| Ruleset `staging` | no deletion, no force-push; direct pushes stay possible for the signing bot, check G catches anything else |
+| Ruleset `release-tags` | `v*`: creation, update and deletion only by organisation admins and the Maintain role or higher |
+| Ruleset `retired-master` | `master`: frozen |
+| Environment `staging` | branch `staging` only; `DEPLOY_TARGET=staging` |
+| Environment `production` | tags `v*` only; `DEPLOY_TARGET=production` |
 
-**Ruleset `release-tags`** on `refs/tags/v*`: no creation, update or deletion,
-except by organisation admins and the Maintain repository role.
+## Working here
 
-**Ruleset `retired-master`** on `master`: no updates, deletion or force-push.
+```
+uv run scripts/check_specs.py --coverage           # C, D
+uv run scripts/check_gaps.py [--write]             # C: coverage ratchet
+cd regulation && uv run scripts/check_documents.py # B
+uv run scripts/check_release.py                    # E
+```
 
-**Environments**
-
-| Environment | Who may deploy | Variable `DEPLOY_TARGET` |
-| --- | --- | --- |
-| `test` | branch `test` | `test` |
-| `production` | tags `v*` | `production` |
-
-## Running a test
-
-Make a change, push a branch and open a pull request. To make the checks fail,
-change a return value in any `app.py` or `app.mjs` without updating its test.
-See `docs/test-plan.md` for the full list of scenarios.
+Scenarios and expected results: [`docs/test-plan.md`](docs/test-plan.md).

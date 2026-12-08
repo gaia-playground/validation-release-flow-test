@@ -1,0 +1,32 @@
+---
+description: Regulatory documents in regulation/documents/ - Draft on dev, next version, references, never sign
+globs: ["regulation/**"]
+alwaysApply: false
+---
+
+# Regulatory documents (`regulation/documents/`)
+
+YAML is the master; the model is `regulation/scripts/model.py`, the rules (`DC-nn`) are in
+`04.01_document_control.yaml`. Check with `cd regulation && uv run scripts/check_documents.py`.
+
+## Changing a document
+
+- On `dev` every changed document is `state: Draft` with `approval: []`.
+- `version_history` carries the next version: the approved version on `prod` plus one, or the
+  unapproved number, or `1` for a new document. One entry with one sentence of `reason`; `date`
+  stays empty.
+- A new requirement or risk gets its ID from `cd regulation && uv run scripts/new_id.py --prefix REQ`
+  (or `RSK`); IDs are never changed or reused.
+- References to documents, sections, requirements and risks are written `[[02.10]]`,
+  `[[05.01 §5]]`, `[[REQ-xxxxxx]]`; spec items and issues in backticks: `` `FS-xxxxxx` ``.
+- English only; no history wording, no pass/fail counts, no commit SHAs in the text.
+- A new document needs a row in the In-scope section of the `.00` document of its folder.
+
+## Who decides
+
+The owner named in the document decides on content. The author requests that owner as reviewer
+of the pull request into `dev`. The document is signed in the release pull request.
+
+## Never
+
+Fill in `approval`, set `state: Approved`, or reset `state` and `approval` by hand.

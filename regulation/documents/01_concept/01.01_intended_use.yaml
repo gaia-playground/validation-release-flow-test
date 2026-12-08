@@ -1,0 +1,25 @@
+id: '01.01'
+title: Intended Use
+state: Draft
+owner: Placeholder Process Owner
+approval: []
+intro: |-
+  Placeholder system for rehearsing the release flow. It captures no study data.
+sections:
+  - number: '1'
+    title: Intended use
+    blocks:
+      - text: |-
+          Two placeholder services report their status and show their name.
+  - number: '2'
+    title: Types of use
+    blocks:
+      - types_of_use:
+          - type_of_use: Rehearsal of the release flow without study data
+            condition: Rehearsal
+            gxp: 'no'
+            instruments: –
+version_history:
+  - version: 1
+    date:
+    reason: First version

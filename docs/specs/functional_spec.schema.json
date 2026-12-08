@@ -1,0 +1,117 @@
+{
+  "$defs": {
+    "Scenario": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[^\\n]*\\S[^\\n]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "given": {
+          "default": [],
+          "items": {
+            "pattern": "^[^\\n]*\\S[^\\n]*$",
+            "type": "string"
+          },
+          "title": "Given",
+          "type": "array"
+        },
+        "when": {
+          "items": {
+            "pattern": "^[^\\n]*\\S[^\\n]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "When",
+          "type": "array"
+        },
+        "then": {
+          "items": {
+            "pattern": "^[^\\n]*\\S[^\\n]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Then",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "when",
+        "then"
+      ],
+      "title": "Scenario",
+      "type": "object"
+    },
+    "SpecItem": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "pattern": "^[^\\n]*\\S[^\\n]*$",
+          "title": "Title",
+          "type": "string"
+        },
+        "text": {
+          "pattern": "\\S",
+          "title": "Text",
+          "type": "string"
+        },
+        "related_requirements": {
+          "items": {
+            "pattern": "^REQ-[a-z2-9]{6}$",
+            "type": "string"
+          },
+          "title": "Related Requirements",
+          "type": "array"
+        },
+        "scenarios": {
+          "items": {
+            "$ref": "#/$defs/Scenario"
+          },
+          "minItems": 1,
+          "title": "Scenarios",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title",
+        "text",
+        "related_requirements",
+        "scenarios"
+      ],
+      "title": "SpecItem",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "pattern": "^[^\\n]*\\S[^\\n]*$",
+      "title": "Title",
+      "type": "string"
+    },
+    "purpose": {
+      "pattern": "\\S",
+      "title": "Purpose",
+      "type": "string"
+    },
+    "items": {
+      "minProperties": 1,
+      "patternProperties": {
+        "^FS-[a-z2-9]{6}$": {
+          "$ref": "#/$defs/SpecItem"
+        }
+      },
+      "title": "Items",
+      "type": "object"
+    }
+  },
+  "required": [
+    "title",
+    "purpose",
+    "items"
+  ],
+  "title": "FunctionalSpec",
+  "type": "object"
+}

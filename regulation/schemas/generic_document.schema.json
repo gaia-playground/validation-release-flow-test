@@ -1,0 +1,842 @@
+{
+  "$defs": {
+    "DpiaRisk": {
+      "additionalProperties": false,
+      "properties": {
+        "processing": {
+          "pattern": "^[^\\n]*$",
+          "title": "Processing",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "hazard": {
+          "pattern": "^[^\\n]*$",
+          "title": "Hazard",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "root_cause": {
+          "pattern": "^[^\\n]*$",
+          "title": "Root Cause",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "harm": {
+          "pattern": "^[^\\n]*$",
+          "title": "Harm",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "p": {
+          "enum": [
+            "probable",
+            "occasional",
+            "rare"
+          ],
+          "title": "P",
+          "type": "string"
+        },
+        "s": {
+          "enum": [
+            "minor",
+            "moderate",
+            "critical"
+          ],
+          "title": "S",
+          "type": "string"
+        },
+        "evaluation": {
+          "enum": [
+            "acceptable",
+            "not acceptable"
+          ],
+          "title": "Evaluation",
+          "type": "string"
+        },
+        "controls": {
+          "items": {
+            "pattern": "^REQ-[a-z2-9]{6}$",
+            "type": "string"
+          },
+          "title": "Controls",
+          "type": "array"
+        },
+        "new_risks": {
+          "pattern": "^[^\\n]*$",
+          "title": "New Risks",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "p_res": {
+          "enum": [
+            "probable",
+            "occasional",
+            "rare"
+          ],
+          "title": "P Res",
+          "type": "string"
+        },
+        "s_res": {
+          "enum": [
+            "minor",
+            "moderate",
+            "critical"
+          ],
+          "title": "S Res",
+          "type": "string"
+        },
+        "residual": {
+          "enum": [
+            "acceptable",
+            "not acceptable"
+          ],
+          "title": "Residual",
+          "type": "string"
+        }
+      },
+      "required": [
+        "processing",
+        "hazard",
+        "root_cause",
+        "harm",
+        "p",
+        "s",
+        "evaluation",
+        "controls",
+        "new_risks",
+        "p_res",
+        "s_res",
+        "residual"
+      ],
+      "title": "DpiaRisk",
+      "type": "object"
+    },
+    "DpiaRisksBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "dpia_risks": {
+          "patternProperties": {
+            "^RSK-[a-z2-9]{6}$": {
+              "$ref": "#/$defs/DpiaRisk"
+            }
+          },
+          "title": "Dpia Risks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "dpia_risks"
+      ],
+      "title": "DpiaRisksBlock",
+      "type": "object"
+    },
+    "InScopeBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "in_scope": {
+          "items": {
+            "$ref": "#/$defs/InScopeRow"
+          },
+          "title": "In Scope",
+          "type": "array"
+        }
+      },
+      "required": [
+        "in_scope"
+      ],
+      "title": "InScopeBlock",
+      "type": "object"
+    },
+    "InScopeRow": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[^\\n]*$",
+          "title": "Id",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "status": {
+          "enum": [
+            "present",
+            "reserved",
+            "reserved (type)",
+            "reserved (range)"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "document": {
+          "pattern": "^[^\\n]*$",
+          "title": "Document",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "purpose": {
+          "pattern": "^[^\\n]*$",
+          "title": "Purpose",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "document",
+        "purpose"
+      ],
+      "title": "InScopeRow",
+      "type": "object"
+    },
+    "Instrument": {
+      "additionalProperties": false,
+      "properties": {
+        "instrument": {
+          "pattern": "^[^\\n]*$",
+          "title": "Instrument",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "applies": {
+          "enum": [
+            "yes",
+            "benchmark",
+            "no"
+          ],
+          "title": "Applies",
+          "type": "string"
+        },
+        "condition": {
+          "items": {
+            "pattern": "^[^\\n]*$",
+            "type": "string",
+            "x-markdown": "inline"
+          },
+          "minItems": 1,
+          "title": "Condition",
+          "type": "array"
+        },
+        "rationale": {
+          "pattern": "^[^\\n]*$",
+          "title": "Rationale",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "instrument",
+        "applies",
+        "condition",
+        "rationale"
+      ],
+      "title": "Instrument",
+      "type": "object"
+    },
+    "InstrumentsBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "instruments": {
+          "patternProperties": {
+            "^[A-Za-z0-9][A-Za-z0-9-]*$": {
+              "$ref": "#/$defs/Instrument"
+            }
+          },
+          "title": "Instruments",
+          "type": "object"
+        }
+      },
+      "required": [
+        "instruments"
+      ],
+      "title": "InstrumentsBlock",
+      "type": "object"
+    },
+    "IsraRisk": {
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "pattern": "^[^\\n]*$",
+          "title": "Asset",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "threat": {
+          "pattern": "^[^\\n]*$",
+          "title": "Threat",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "root_cause": {
+          "pattern": "^[^\\n]*$",
+          "title": "Root Cause",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "harm": {
+          "pattern": "^[^\\n]*$",
+          "title": "Harm",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "p": {
+          "enum": [
+            "probable",
+            "occasional",
+            "rare"
+          ],
+          "title": "P",
+          "type": "string"
+        },
+        "s": {
+          "enum": [
+            "minor",
+            "moderate",
+            "critical"
+          ],
+          "title": "S",
+          "type": "string"
+        },
+        "evaluation": {
+          "enum": [
+            "acceptable",
+            "not acceptable"
+          ],
+          "title": "Evaluation",
+          "type": "string"
+        },
+        "treatment": {
+          "enum": [
+            "mitigation",
+            "avoidance",
+            "transfer",
+            "acceptance"
+          ],
+          "title": "Treatment",
+          "type": "string"
+        },
+        "annex_a": {
+          "pattern": "^[^\\n]*$",
+          "title": "Annex A",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "controls": {
+          "items": {
+            "pattern": "^REQ-[a-z2-9]{6}$",
+            "type": "string"
+          },
+          "title": "Controls",
+          "type": "array"
+        },
+        "p_res": {
+          "enum": [
+            "probable",
+            "occasional",
+            "rare"
+          ],
+          "title": "P Res",
+          "type": "string"
+        },
+        "s_res": {
+          "enum": [
+            "minor",
+            "moderate",
+            "critical"
+          ],
+          "title": "S Res",
+          "type": "string"
+        },
+        "residual": {
+          "enum": [
+            "acceptable",
+            "not acceptable"
+          ],
+          "title": "Residual",
+          "type": "string"
+        }
+      },
+      "required": [
+        "asset",
+        "threat",
+        "root_cause",
+        "harm",
+        "p",
+        "s",
+        "evaluation",
+        "treatment",
+        "annex_a",
+        "controls",
+        "p_res",
+        "s_res",
+        "residual"
+      ],
+      "title": "IsraRisk",
+      "type": "object"
+    },
+    "IsraRisksBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "isra_risks": {
+          "patternProperties": {
+            "^RSK-[a-z2-9]{6}$": {
+              "$ref": "#/$defs/IsraRisk"
+            }
+          },
+          "title": "Isra Risks",
+          "type": "object"
+        }
+      },
+      "required": [
+        "isra_risks"
+      ],
+      "title": "IsraRisksBlock",
+      "type": "object"
+    },
+    "Method": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "pattern": "^[^\\n]*$",
+          "title": "Method",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "governs": {
+          "pattern": "^[^\\n]*$",
+          "title": "Governs",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "method",
+        "governs"
+      ],
+      "title": "Method",
+      "type": "object"
+    },
+    "MethodsBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "methods": {
+          "patternProperties": {
+            "^[A-Za-z0-9][A-Za-z0-9-]*$": {
+              "$ref": "#/$defs/Method"
+            }
+          },
+          "title": "Methods",
+          "type": "object"
+        }
+      },
+      "required": [
+        "methods"
+      ],
+      "title": "MethodsBlock",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "pattern": "^[^\\n]*$",
+          "title": "Text",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "enforced_by": {
+          "items": {
+            "enum": [
+              "check",
+              "review",
+              "ai"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Enforced By",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "enforced_by"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "RulesBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "rules": {
+          "patternProperties": {
+            "^DC-\\d{2}$": {
+              "$ref": "#/$defs/Rule"
+            }
+          },
+          "title": "Rules",
+          "type": "object"
+        }
+      },
+      "required": [
+        "rules"
+      ],
+      "title": "RulesBlock",
+      "type": "object"
+    },
+    "Section": {
+      "additionalProperties": false,
+      "properties": {
+        "number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Number"
+        },
+        "title": {
+          "pattern": "^[^\\n]*$",
+          "title": "Title",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "blocks": {
+          "default": [],
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/TextBlock"
+              },
+              {
+                "$ref": "#/$defs/TableBlock"
+              },
+              {
+                "$ref": "#/$defs/InScopeBlock"
+              },
+              {
+                "$ref": "#/$defs/TypesOfUseBlock"
+              },
+              {
+                "$ref": "#/$defs/InstrumentsBlock"
+              },
+              {
+                "$ref": "#/$defs/MethodsBlock"
+              },
+              {
+                "$ref": "#/$defs/RulesBlock"
+              },
+              {
+                "$ref": "#/$defs/DpiaRisksBlock"
+              },
+              {
+                "$ref": "#/$defs/IsraRisksBlock"
+              }
+            ]
+          },
+          "title": "Blocks",
+          "type": "array"
+        },
+        "sections": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Section"
+          },
+          "title": "Sections",
+          "type": "array"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "Section",
+      "type": "object"
+    },
+    "Signature": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "account": {
+          "title": "Account",
+          "type": "string"
+        },
+        "date": {
+          "format": "date-time",
+          "title": "Date",
+          "type": "string"
+        },
+        "commit": {
+          "pattern": "^[0-9a-f]{40}$",
+          "title": "Commit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "account",
+        "date",
+        "commit"
+      ],
+      "title": "Signature",
+      "type": "object"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "additionalProperties": {
+            "pattern": "^[^\\n]*$",
+            "type": "string",
+            "x-markdown": "inline"
+          },
+          "title": "Columns",
+          "type": "object"
+        },
+        "rows": {
+          "items": {
+            "additionalProperties": {
+              "pattern": "^[^\\n]*$",
+              "type": "string",
+              "x-markdown": "inline"
+            },
+            "type": "object"
+          },
+          "title": "Rows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "title": "Table",
+      "type": "object"
+    },
+    "TableBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "table": {
+          "$ref": "#/$defs/Table"
+        }
+      },
+      "required": [
+        "table"
+      ],
+      "title": "TableBlock",
+      "type": "object"
+    },
+    "TextBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string",
+          "x-markdown": "block"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "TextBlock",
+      "type": "object"
+    },
+    "TypeOfUse": {
+      "additionalProperties": false,
+      "properties": {
+        "type_of_use": {
+          "pattern": "^[^\\n]*$",
+          "title": "Type Of Use",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "condition": {
+          "pattern": "^[^\\n]*$",
+          "title": "Condition",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        "gxp": {
+          "enum": [
+            "yes",
+            "no"
+          ],
+          "title": "Gxp",
+          "type": "string"
+        },
+        "instruments": {
+          "pattern": "^[^\\n]*$",
+          "title": "Instruments",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "type_of_use",
+        "condition",
+        "gxp",
+        "instruments"
+      ],
+      "title": "TypeOfUse",
+      "type": "object"
+    },
+    "TypesOfUseBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "types_of_use": {
+          "items": {
+            "$ref": "#/$defs/TypeOfUse"
+          },
+          "title": "Types Of Use",
+          "type": "array"
+        }
+      },
+      "required": [
+        "types_of_use"
+      ],
+      "title": "TypesOfUseBlock",
+      "type": "object"
+    },
+    "VersionEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Version"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Date"
+        },
+        "reason": {
+          "pattern": "^[^\\n]*$",
+          "title": "Reason",
+          "type": "string",
+          "x-markdown": "inline"
+        }
+      },
+      "required": [
+        "version",
+        "date",
+        "reason"
+      ],
+      "title": "VersionEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^0[0-6]\\.\\d{2}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "pattern": "^[^\\n]*$",
+      "title": "Title",
+      "type": "string",
+      "x-markdown": "inline"
+    },
+    "state": {
+      "enum": [
+        "Draft",
+        "Approved",
+        "Source"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "owner": {
+      "pattern": "^[^\\n]*$",
+      "title": "Owner",
+      "type": "string",
+      "x-markdown": "inline"
+    },
+    "approval": {
+      "items": {
+        "$ref": "#/$defs/Signature"
+      },
+      "title": "Approval",
+      "type": "array"
+    },
+    "qms_record": {
+      "anyOf": [
+        {
+          "pattern": "^[^\\n]*$",
+          "type": "string",
+          "x-markdown": "inline"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Qms Record"
+    },
+    "intro": {
+      "anyOf": [
+        {
+          "type": "string",
+          "x-markdown": "block"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Intro"
+    },
+    "sections": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Section"
+      },
+      "title": "Sections",
+      "type": "array"
+    },
+    "version_history": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/VersionEntry"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Version History"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "state",
+    "owner",
+    "approval"
+  ],
+  "title": "GenericDocument",
+  "type": "object"
+}

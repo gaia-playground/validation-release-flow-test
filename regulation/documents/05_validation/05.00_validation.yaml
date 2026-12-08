@@ -1,0 +1,29 @@
+id: '05.00'
+title: Validation
+state: Draft
+owner: Placeholder Quality Unit
+approval: []
+sections:
+  - title: In scope
+    blocks:
+      - in_scope:
+          - id: '05.01'
+            status: present
+            document: validation_plan
+            purpose: How fitness for intended use is demonstrated per release
+          - id: '05.02'
+            status: reserved (type)
+            document: validation_report_<tag>
+            purpose: Fitness statement for one release, referencing the evidence package of that tag
+  - title: Out of scope
+    blocks:
+      - text: |-
+          Test results; they are evidence of a release tag, not part of a document.
+  - title: Naming
+    blocks:
+      - text: |-
+          Living documents. Reports carry the release tag as instance suffix.
+  - title: Derived from
+    blocks:
+      - text: |-
+          ISPE GAMP 5 (2nd Ed.) Ch. 4.2 Project.

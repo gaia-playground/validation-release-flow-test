@@ -1,0 +1,25 @@
+id: '02.00'
+title: Requirements
+state: Draft
+owner: Placeholder Process Owner
+approval: []
+sections:
+  - title: In scope
+    blocks:
+      - in_scope:
+          - id: '02.10'
+            status: present
+            document: system_status
+            purpose: Requirements on status reporting and display
+  - title: Out of scope
+    blocks:
+      - text: |-
+          Functional specification items; they live with the code under `docs/specs/`.
+  - title: Naming
+    blocks:
+      - text: |-
+          Requirement sets from 10 to 89. Requirement IDs come from `new_id.py`.
+  - title: Derived from
+    blocks:
+      - text: |-
+          ISPE GAMP 5 (2nd Ed.) Appendix D1 Specifying Requirements.
