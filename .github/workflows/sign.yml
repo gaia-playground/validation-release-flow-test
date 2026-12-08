@@ -34,14 +34,20 @@ jobs:
           ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 0
       # Script and signer list from the base branch: a pull request cannot change how it is signed.
+      # Before the first release the base has no script; then the pull request's own runs.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: trusted
       - uses: astral-sh/setup-uv@v6
+      - name: Signing scripts
+        run: |
+          tools=../trusted/regulation
+          [ -f trusted/regulation/scripts/signatures.py ] || tools=.
+          echo "TOOLS=$tools" >> "$GITHUB_ENV"
       - name: Sign
         working-directory: regulation
-        run: uv run --project ../trusted/regulation ../trusted/regulation/scripts/signatures.py sign
+        run: uv run --project "$TOOLS" "$TOOLS/scripts/signatures.py" sign
       # Commits by the workflow token trigger no other workflow, so the signature and document checks run here
       # on the signed head and report the required status `checks-passed` on it. A signature commit changes only
       # `approval` and `state` of documents, so the code checks of the approved commit still hold.
@@ -50,7 +56,7 @@ jobs:
         run: |
           git fetch origin "$BRANCH" && git checkout --detach FETCH_HEAD
           cd regulation
-          uv run --project ../trusted/regulation ../trusted/regulation/scripts/signatures.py check
+          uv run --project "$TOOLS" "$TOOLS/scripts/signatures.py" check
           uv run scripts/check_documents.py
       - name: Report checks-passed on the signed head
         if: always() && steps.check.outcome != 'skipped'
