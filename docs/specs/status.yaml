@@ -20,7 +20,7 @@ items:
     text: >-
       The core backend SHALL answer a version request with the version in `VERSION` of the
       state it runs from.
-    related_requirements: []
+    related_requirements: [REQ-hv8vvh]
     scenarios:
       - name: Version request
         given:
